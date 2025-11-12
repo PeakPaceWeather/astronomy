@@ -1,0 +1,328 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>EN–HU Flash Cards • Small Bodies Vocabulary</title>
+  <style>
+    :root{
+      --bg:#0f172a;        /* slate-900 */
+      --panel:#111827;     /* gray-900 */
+      --muted:#94a3b8;     /* slate-400 */
+      --text:#e5e7eb;      /* gray-200 */
+      --accent:#22d3ee;    /* cyan-400 */
+      --accent2:#a78bfa;   /* violet-400 */
+      --ok:#34d399;        /* emerald-400 */
+      --warn:#f59e0b;      /* amber-500 */
+    }
+    *{box-sizing:border-box}
+    body{
+      margin:0;
+      font-family: ui-sans-serif, system-ui, -apple-system, Segoe UI, Roboto, "Helvetica Neue", Arial, "Noto Sans", "Apple Color Emoji","Segoe UI Emoji";
+      background: radial-gradient(1200px 1200px at 10% -10%, #1e293b 0, #0b1224 40%, var(--bg) 100%);
+      color:var(--text);
+      min-height:100svh;
+      display:flex;
+      align-items:center;
+      justify-content:center;
+      padding:24px;
+    }
+    .app{ width:min(960px, 100%); display:grid; gap:16px; }
+    header{
+      display:flex; align-items:center; justify-content:space-between; gap:12px; flex-wrap:wrap;
+    }
+    .title{ font-weight:700; letter-spacing:.2px; font-size:clamp(18px,2.4vw,22px); color:#e2e8f0; }
+    .controls{ display:flex; gap:8px; flex-wrap:wrap; align-items:center; }
+    .btn{
+      border:1px solid #1f2937; background:linear-gradient(#0b1324, #0a1020);
+      color:#e5e7eb; padding:10px 14px; border-radius:12px; font-weight:600; cursor:pointer;
+      transition:transform .04s ease, border-color .2s ease, background .2s ease, color .2s ease;
+      user-select:none
+    }
+    .btn:hover{ border-color:#334155; } .btn:active{ transform:translateY(1px); }
+    .btn.primary{ background:linear-gradient(180deg, #14213a, #0f1a31); border-color:#243b55; }
+    .btn.accent{ background:linear-gradient(180deg, #0a2a31, #072429); border-color:#0e7490; color:#cffafe; }
+    .btn.ok{ background:linear-gradient(180deg, #0b2a20, #092419); border-color:#065f46; color:#d1fae5; }
+    .btn.warn{ background:linear-gradient(180deg, #2a1f0b, #241a09); border-color:#b45309; color:#fde68a; }
+    .toggle{
+      display:inline-flex; gap:6px; align-items:center; background:#0b1020; border:1px solid #1f2937;
+      border-radius:12px; padding:6px 10px; color:#cbd5e1; font-weight:700;
+    }
+    .toggle span{ opacity:.8 }
+    .toggle .dir{ color:#a5b4fc }
+    .meta{ display:flex; gap:12px; align-items:center; color:var(--muted); font-size:14px;}
+    .progress{ background:#0b1220; border:1px solid #1f2937; border-radius:12px; padding:6px 10px; color:#cbd5e1; font-weight:600; }
+    .card{
+      background: radial-gradient(800px 500px at 120% -40%, rgba(34,211,238,.08), transparent 40%),
+                  radial-gradient(700px 400px at -30% 120%, rgba(167,139,250,.08), transparent 45%),
+                  #0b1020;
+      border:1px solid #1f2937; border-radius:20px; padding:28px;
+      display:flex; flex-direction:column; gap:10px; min-height:280px;
+      box-shadow: 0 10px 30px rgba(0,0,0,.35), inset 0 1px 0 rgba(255,255,255,.03);
+      cursor:pointer; user-select:none; position:relative; transition: border-color .2s ease;
+    }
+    .card:hover{ border-color:#233145; }
+    .pill{
+      display:inline-flex; align-items:center; gap:8px; font-size:12px; color:#a5b4fc;
+      background:rgba(99,102,241,.08); border:1px solid rgba(99,102,241,.35);
+      padding:6px 10px; border-radius:999px; width:max-content;
+    }
+    .hu, .enPrompt{
+      font-size:clamp(28px,5.2vw,40px); font-weight:800; letter-spacing:.3px; line-height:1.15;
+    }
+    .phon{ font-size:clamp(16px,2.5vw,20px); color:#c7d2fe; opacity:.9; }
+    .answer{
+      margin-top:8px; font-size:clamp(20px,3.2vw,28px); font-weight:700; color:#e2e8f0;
+      opacity:0; transform: translateY(4px); transition: opacity .18s ease, transform .18s ease;
+    }
+    .card.revealed .answer{ opacity:1; transform: translateY(0); }
+    .hint{ color:var(--muted); font-size:13px; margin-top:8px; }
+    footer{ display:flex; justify-content:space-between; align-items:center; gap:12px; flex-wrap:wrap; }
+    .kbd{ border:1px solid #1f2937; background:#0a1020; color:#cbd5e1; padding:2px 6px; border-radius:6px; font-size:12px; }
+    .star{
+      position:absolute; top:14px; right:14px; font-size:22px; line-height:1; cursor:pointer; user-select:none;
+      filter: drop-shadow(0 2px 2px rgba(0,0,0,.35));
+    }
+    .star span{ transition: transform .06s ease; display:inline-block; }
+    .starred span{ color:var(--warn); transform: scale(1.05); }
+    .empty{ color:#475569 }
+    .badgelike{ background:#0b1220; border:1px solid #1f2937; border-radius:10px; padding:6px 10px; color:#cbd5e1; }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <header>
+      <div class="title">Small Bodies Vocabulary • Digital Flash Cards</div>
+      <div class="controls">
+        <button class="btn accent" id="revealBtn" title="Space / Enter">Reveal</button>
+        <button class="btn primary" id="prevBtn" title="←">◀ Prev</button>
+        <button class="btn ok" id="nextBtn" title="→">Next ▶</button>
+        <button class="btn" id="reshuffleBtn" title="R">Shuffle</button>
+        <button class="btn warn" id="toggleStarredBtn" title="F">Starred Only: OFF</button>
+        <button class="btn" id="toggleDirBtn" title="T">Direction: <span id="dirLbl">HU → EN</span></button>
+        <div class="meta">
+          <span class="progress" id="prog">1 / 36</span>
+          <span class="badgelike" id="starCount">★ 0</span>
+        </div>
+      </div>
+    </header>
+
+    <div class="card" id="card" tabindex="0" aria-live="polite">
+      <span class="pill" id="categoryPill">Vocabulary</span>
+      <div class="star empty" id="starBtn" title="S to star/unstar"><span>★</span></div>
+      <div class="hu" id="promptMain">pálya</div>
+      <div class="phon" id="promptSub">(PAH-yah)</div>
+      <div class="answer" id="answerText">orbit</div>
+      <div class="hint">Click card or press <span class="kbd">Space</span>/<span class="kbd">Enter</span> to reveal. Use <span class="kbd">←</span>/<span class="kbd">→</span> to navigate. <span class="kbd">S</span> star. <span class="kbd">F</span> starred filter. <span class="kbd">T</span> toggle direction.</div>
+    </div>
+
+    <footer>
+      <div style="color:#94a3b8;font-size:13px">
+        Mode: <strong id="modeLbl">Hungarian → English</strong>
+      </div>
+      <div style="color:#64748b;font-size:12px">
+        Tip: Press <span class="kbd">R</span> to reshuffle the deck anytime.
+      </div>
+    </footer>
+  </div>
+
+  <script>
+    // ===== Deck =====
+    const DECK = [
+      // Orbital & Spatial Terms
+      {hu:"pálya", phon:"PAH-yah", en:"orbit", cat:"Orbital / Spatial"},
+      {hu:"keringés", phon:"KEH-ring-ehsh", en:"revolution", cat:"Orbital / Spatial"},
+      {hu:"forgás", phon:"FOR-gahsh", en:"rotation", cat:"Orbital / Spatial"},
+      {hu:"hajlásszög", phon:"HIGH-lah-shög", en:"inclination", cat:"Orbital / Spatial"},
+      {hu:"excentricitás", phon:"EHKS-sen-tree-tahsh", en:"eccentricity", cat:"Orbital / Spatial"},
+      {hu:"csillagászati egység", phon:"CHEEL-lah-gah-sah-tee EGG-sheyg", en:"astronomical unit (AU)", cat:"Orbital / Spatial"},
+      // Physical & Structural
+      {hu:"átmérő", phon:"AHT-may-rö", en:"diameter", cat:"Physical / Structural"},
+      {hu:"tömeg", phon:"TÖ-meg", en:"mass", cat:"Physical / Structural"},
+      {hu:"sűrűség", phon:"SHU-ru-sheyg", en:"density", cat:"Physical / Structural"},
+      {hu:"fényvisszaverő képesség / albedó", phon:"FEYN-vees-sah-veh-rö KAY-pesh-sheyg / AHL-be-doh", en:"albedo", cat:"Physical / Structural"},
+      {hu:"mag", phon:"MAHG", en:"core", cat:"Physical / Structural"},
+      {hu:"kéreg", phon:"KAY-reg", en:"crust", cat:"Physical / Structural"},
+      // Missions & Organizations
+      {hu:"NASA (Amerikai Űrügynökség)", phon:"NAH-sah (AH-meh-ree-kai ÜR-üd-nyök-sheyg)", en:"NASA", cat:"Missions / Orgs"},
+      {hu:"ESA (Európai Űrügynökség)", phon:"EH-sah (EH-oo-roh-pai ÜR-üd-nyök-sheyg)", en:"ESA", cat:"Missions / Orgs"},
+      {hu:"űrhajó / űreszköz", phon:"ÜR-hah-yoh / ÜR-ess-köz", en:"spacecraft", cat:"Missions / Orgs"},
+      {hu:"űrszonda", phon:"ÜR-son-dah", en:"probe", cat:"Missions / Orgs"},
+      {hu:"küldetés", phon:"KÜL-deh-taysh", en:"mission", cat:"Missions / Orgs"},
+      {hu:"minta-visszahozatal", phon:"MEEN-tah VEES-sah-hoh-zah-tahl", en:"sample return", cat:"Missions / Orgs"},
+      // Object Categories & Names
+      {hu:"kisbolygó", phon:"KEESH-boy-go", en:"asteroid", cat:"Object Types"},
+      {hu:"üstökös", phon:"ÜSH-tö-kösh", en:"comet", cat:"Object Types"},
+      {hu:"törpebolygó", phon:"TÖR-peh-boy-go", en:"dwarf planet", cat:"Object Types"},
+      {hu:"hold", phon:"HOLD", en:"moon", cat:"Object Types"},
+      {hu:"Kuiper-öv", phon:"KOY-per öv", en:"Kuiper Belt", cat:"Object Types"},
+      {hu:"Naprendszer", phon:"NAHP-ren-d-sair", en:"Solar System", cat:"Object Types"},
+      // Quantitative & Measurement
+      {hu:"kilométer", phon:"KEE-loh-may-tair", en:"kilometer (km)", cat:"Measurement"},
+      {hu:"méter", phon:"MAY-tair", en:"meter (m)", cat:"Measurement"},
+      {hu:"év", phon:"AYV", en:"year", cat:"Measurement"},
+      {hu:"nap", phon:"NAHP", en:"day", cat:"Measurement"},
+      {hu:"fényességmérték", phon:"FEYN-esh-sheyg-mayr-tayk", en:"magnitude", cat:"Measurement"},
+      {hu:"százalék", phon:"SAH-zah-layk", en:"percent (%)", cat:"Measurement"},
+      // Comparative & Descriptive
+      {hu:"legnagyobb", phon:"LEG-nah-yobb", en:"largest", cat:"Descriptive"},
+      {hu:"legkisebb", phon:"LEG-kee-shebb", en:"smallest", cat:"Descriptive"},
+      {hu:"legnagyobb tömegű", phon:"LEG-nah-yobb TÖ-meg-ü", en:"most massive", cat:"Descriptive"},
+      {hu:"fényvisszaverő", phon:"FEYN-vees-sah-veh-rö", en:"reflective", cat:"Descriptive"},
+      {hu:"ősi", phon:"Ö-shee", en:"primitive", cat:"Descriptive"},
+      {hu:"jelentős", phon:"YEH-len-tösh", en:"significant", cat:"Descriptive"},
+    ];
+
+    // ===== Utils =====
+    function shuffle(arr){
+      const a = arr.slice();
+      for(let i=a.length-1;i>0;i--){
+        const j = Math.floor(Math.random()*(i+1));
+        [a[i],a[j]] = [a[j],a[i]];
+      }
+      return a;
+    }
+    const keyFor = (item)=> `${item.hu}|||${item.en}`;
+
+    // ===== State =====
+    const els = {
+      card: document.getElementById('card'),
+      promptMain: document.getElementById('promptMain'),
+      promptSub: document.getElementById('promptSub'),
+      answerText: document.getElementById('answerText'),
+      categoryPill: document.getElementById('categoryPill'),
+      dirLbl: document.getElementById('dirLbl'),
+      modeLbl: document.getElementById('modeLbl'),
+      prog: document.getElementById('prog'),
+      revealBtn: document.getElementById('revealBtn'),
+      nextBtn: document.getElementById('nextBtn'),
+      prevBtn: document.getElementById('prevBtn'),
+      reshuffleBtn: document.getElementById('reshuffleBtn'),
+      toggleDirBtn: document.getElementById('toggleDirBtn'),
+      toggleStarredBtn: document.getElementById('toggleStarredBtn'),
+      starBtn: document.getElementById('starBtn'),
+      starCount: document.getElementById('starCount'),
+    };
+
+    const storedStars = JSON.parse(localStorage.getItem('stars_v1')||'[]');
+    const STARRED = new Set(storedStars);
+
+    const state = {
+      direction: 'HU2EN',   // 'HU2EN' or 'EN2HU'
+      showStarredOnly: false,
+      order: shuffle(DECK),
+      i: 0,
+      revealed: false,
+    };
+
+    function currentList(){
+      if(!state.showStarredOnly) return state.order;
+      const only = state.order.filter(item => STARRED.has(keyFor(item)));
+      return only.length ? only : state.order;
+    }
+
+    function setProgress(){
+      const list = currentList();
+      const idx = Math.min(state.i, list.length-1);
+      els.prog.textContent = `${idx+1} / ${list.length}`;
+      els.starCount.textContent = `★ ${STARRED.size}`;
+    }
+
+    function render(){
+      const list = currentList();
+      if (state.i >= list.length) state.i = 0;
+      const item = list[state.i];
+      const isStarred = STARRED.has(keyFor(item));
+
+      // Prompt/Answer based on direction
+      if(state.direction === 'HU2EN'){
+        els.promptMain.textContent = item.hu;
+        els.promptSub.textContent = `(${item.phon})`;
+        els.answerText.textContent = item.en;
+        els.dirLbl.textContent = 'HU → EN';
+        els.modeLbl.textContent = 'Hungarian → English';
+      } else {
+        els.promptMain.textContent = item.en;
+        els.promptSub.textContent = ''; // hide phonetics on EN prompt
+        els.answerText.textContent = `${item.hu} (${item.phon})`;
+        els.dirLbl.textContent = 'EN → HU';
+        els.modeLbl.textContent = 'English → Hungarian';
+      }
+      els.categoryPill.textContent = item.cat;
+      els.card.classList.toggle('revealed', state.revealed);
+
+      // Star UI
+      els.starBtn.classList.toggle('starred', isStarred);
+      els.starBtn.classList.toggle('empty', !isStarred);
+
+      setProgress();
+      els.card.focus({preventScroll:true});
+      // Update Starred Only button label
+      els.toggleStarredBtn.textContent = `Starred Only: ${state.showStarredOnly ? 'ON' : 'OFF'}`;
+      els.toggleStarredBtn.classList.toggle('warn', !state.showStarredOnly);
+    }
+
+    function reveal(){ state.revealed = !state.revealed; render(); }
+    function next(){
+      const list = currentList();
+      state.i = (state.i + 1) % list.length;
+      state.revealed = false; render();
+    }
+    function prev(){
+      const list = currentList();
+      state.i = (state.i - 1 + list.length) % list.length;
+      state.revealed = false; render();
+    }
+    function reshuffle(){
+      // Keep the same direction & starred filter, new randomized order
+      state.order = shuffle(DECK);
+      state.i = 0;
+      state.revealed = false; render();
+    }
+    function toggleDir(){
+      state.direction = (state.direction === 'HU2EN') ? 'EN2HU' : 'HU2EN';
+      state.revealed = false; render();
+    }
+    function toggleStar(){
+      const item = currentList()[state.i];
+      const k = keyFor(item);
+      if(STARRED.has(k)) STARRED.delete(k);
+      else STARRED.add(k);
+      localStorage.setItem('stars_v1', JSON.stringify(Array.from(STARRED)));
+      render();
+    }
+    function toggleStarredOnly(){
+      const wasOn = state.showStarredOnly;
+      state.showStarredOnly = !state.showStarredOnly;
+      state.i = 0; state.revealed = false;
+      // If turned on but none starred, silently fall back to all
+      render();
+    }
+
+    // Events
+    els.card.addEventListener('click', reveal);
+    els.revealBtn.addEventListener('click', reveal);
+    els.nextBtn.addEventListener('click', next);
+    els.prevBtn.addEventListener('click', prev);
+    els.reshuffleBtn.addEventListener('click', reshuffle);
+    els.toggleDirBtn.addEventListener('click', toggleDir);
+    els.starBtn.addEventListener('click', (e)=>{ e.stopPropagation(); toggleStar(); });
+    els.toggleStarredBtn.addEventListener('click', toggleStarredOnly);
+
+    // Keyboard
+    window.addEventListener('keydown', (e)=>{
+      const k = e.key;
+      if (k === ' ' || k === 'Enter'){ e.preventDefault(); reveal(); }
+      else if (k === 'ArrowRight'){ next(); }
+      else if (k === 'ArrowLeft'){ prev(); }
+      else if (k.toLowerCase() === 'r'){ reshuffle(); }
+      else if (k.toLowerCase() === 't'){ toggleDir(); }
+      else if (k.toLowerCase() === 's'){ toggleStar(); }
+      else if (k.toLowerCase() === 'f'){ toggleStarredOnly(); }
+    });
+
+    // Init
+    render();
+  </script>
+</body>
+</html>
